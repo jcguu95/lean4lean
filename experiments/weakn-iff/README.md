@@ -30,6 +30,12 @@ The semantic separation refutes the lower equality once arbitrary derivations in
 
 The environment obligation is independent. The pinned `VDecl.WF.induct` requires both `VInductDecl.WF` and a successful `VEnv.addInduct` returning precisely the environment with the intended constants and equations. The pinned definitions are admitted. The original `VEnv.WF` witness must be checked against their implementation. The restricted signature matters, since the issue also gives a derivation using `Eq` in a larger environment. [Inductive definitions](https://github.com/digama0/lean4lean/blob/d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436/Lean4Lean/Theory/Inductive.lean#L5) · [Environment rule](https://github.com/digama0/lean4lean/blob/d0d21c1f65677ea6b6cbf302e3c5f4b5d55c1436/Lean4Lean/Theory/Typing/Env.lean#L43) · [Larger signature](https://github.com/digama0/lean4lean/issues/50#issuecomment-5995274820)
 
+### First Lean lemmas
+
+`CounterexampleCore.lean` formalizes the same finite orbit data as the Python experiment. It proves that each family has at most one witness of a constructor origin, including the translation. With an inhabitant of `P v`, the two readings agree for an arbitrary branch `K`. The checked lower witnesses give distinct output types and no lift of the separating point. [Lean source](CounterexampleCore.lean)
+
+The file also starts the semantic proof for propositional products. It defines truth by quantifying over all objects in a fiber. A transport with a right inverse on objects that preserves the body proposition preserves the product proposition, and the construction commutes with reindexing. This formulation can use arbitrary fibers. The remaining connection is to construct the reading of every source derivation of `P v` at the lower assignment. `refute_lower_of_reading` records the exact final use of such a reading.
+
 ## Reproduce
 
 Run from the directory containing this note. The Python script uses only the standard library and requires assertions to be enabled.
@@ -50,3 +56,11 @@ for path in Typing/Basic Typing/UniqueTyping Typing/Lemmas Typing/Env Inductive;
 done
 python3 -I weakn_proof_shape.py --lean-source "$sources"
 ```
+
+The standalone Lean file was checked with Lean `4.38.0-rc2` (`f0762daa887268d43a6198ba4c4eed7f8e3ad59b`) using its bundled library. This check covers the standalone file. The upstream source pin above identifies the target judgment for the eventual integration.
+
+```sh
+lean CounterexampleCore.lean
+```
+
+The axiom reports for the listed lemmas use only `propext`, `Classical.choice`, and `Quot.sound`.
